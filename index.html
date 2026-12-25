@@ -83,8 +83,8 @@ const $=i=>document.getElementById(i),f=(x,d=2)=>x.toFixed(d).replace('.',',');
 // Modellwerte: eta (IEC 60034-30-1), cos phi, Nenndrehzahl, Übertemperatur
 const IE={IE1:[.639,.80,2750,80],IE2:[.695,.80,2800,75],IE3:[.738,.79,2830,65],IE4:[.781,.77,2870,55]};
 const names=['Spannung Leiter / Strang','Strom Leiter / Strang','Drehzahl','Schlupf','Drehmoment','Elektrische Leistung','Mechanische Leistung','Phasenverschiebung φ','Leistungsfaktor cos φ','Wirkungsgrad η','Anlaufmoment M<sub>A</sub>','Kippmoment M<sub>K</sub>','Bemessungsleistung P<sub>N</sub> (Schaltung)','Bemessungsmoment M<sub>N</sub> (Schaltung)','Einschaltstrom / Maximalstrom I<sub>max</sub>'];
-names.forEach((n,i)=>{$('vals').insertAdjacentHTML('beforeend',`<div class="v" id="c${i}"><small>${n}</small><b id="v${i}"></b></div>`);
-$('tog').insertAdjacentHTML('beforeend',`<label><input type="checkbox" checked data-i="${i}"> ${n}</label>`)});
+names.forEach((n,i)=>{$('vals').insertAdjacentHTML('beforeend',`<div class="v" id="c${i}" ${i<3?'':'hidden'}><small>${n}</small><b id="v${i}"></b></div>`);
+$('tog').insertAdjacentHTML('beforeend',`<label><input type="checkbox" ${i<3?'checked':''} data-i="${i}"> ${n}</label>`)});
 $('c14').insertAdjacentHTML('beforeend','<br><button id="rst">Reset</button>');$('rst').onclick=()=>peak=0;
 $('tog').onchange=e=>$('c'+e.target.dataset.i).hidden=!e.target.checked;
 let tripped=false,peak=0,starting=false,sel=1,on=false,n=0,T=20,th=0,ang=0,note='Motorschutz nach Typenschild einstellen, dann Q1 am Drehknopf in der Grafik einschalten.',bad=false,last=performance.now();
