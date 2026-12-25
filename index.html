@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Motorprüfstand Drehstromasynchronmotor</title>
+<meta name="claude:search" content="Interaktiver Prüfstand für einen Drehstromasynchronmotor 0,37 kW mit Wirbelstrombremse und Motorschutzschalter. Man wählt Stern oder Dreieck und die IE-Klasse, stellt das Lastmoment ein, simuliert Phasenausfall und liest Messwerte und Temperatur ab. Virtuelles Elektrotechnik-Labor mit Schaltschema.">
+<style>
+:root{color-scheme:light;--bg:#e9edee;--p:#fff;--t:#16262b;--m:#566a70;--l:#b9c6ca;--a:#00857c;--w:#c0362c}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#10191c;--p:#192529;--t:#e4eef0;--m:#9ab0b6;--l:#3a4c52;--a:#2cc4b6;--w:#ff7b6e}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#10191c;--p:#192529;--t:#e4eef0;--m:#9ab0b6;--l:#3a4c52;--a:#2cc4b6;--w:#ff7b6e}
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:14px}h1{font-size:1.4rem;margin:0 0 12px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+section{background:var(--p);border:1px solid var(--l);border-radius:6px;padding:12px;margin-bottom:12px}
+label{display:block;margin:8px 0}select,button{font:inherit;color:var(--t);background:var(--p);border:1px solid var(--l);border-radius:4px;padding:6px 10px}
+input[type=range]{width:100%;accent-color:var(--a)}button{cursor:pointer;margin-right:6px}
+svg{width:100%;height:auto}svg text{fill:#111}svg g[fill="#fff"] text,svg text[fill="#fff"]{fill:#fff}svg g[fill="#7ff0dc"] text{fill:#7ff0dc}
+#msg{font-weight:600;min-height:3em}.bad{color:var(--w)}
+#vals{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.v{background:var(--p);border:1px solid var(--l);border-top:3px solid var(--a);padding:8px}.v small{color:var(--m);display:block}
+.v b{font-size:1.25rem;font-variant-numeric:tabular-nums;white-space:pre-line}
+#tog label{display:inline-block;margin:2px 12px 2px 0}
+meter{width:100%;height:18px}[hidden]{display:none!important}
+.hit{fill:transparent;stroke:#1668c4;stroke-width:2;stroke-dasharray:4 4;cursor:pointer;touch-action:none;outline:0}.hit[role=slider]{cursor:grab}.hit:focus-visible{stroke-dasharray:none;stroke-width:4}
+</style></head><body><main>
+<header style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><h1>Motorprüfstand: 0,37 kW, 400 V Δ / 690 V Y, n<sub>N</sub> = <span id="nn">2800</span> min⁻¹, 50 Hz</h1><img id="logo" alt="Logo GSVS Gewerbeschule Villingen-Schwenningen" style="flex:none;width:min(200px,36vw);height:auto;background:#fff;border-radius:6px;padding:4px" src="data:image/jpeg;base64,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"></header>
+<div class="g"><section style="grid-column:1/-1">
+<svg viewBox="0 0 640 400" role="group" aria-label="Prüfstand mit Power Analyzer, Motorschutzschalter, Drehstrommotor und Wirbelstrombremse">
+<rect width="640" height="400" rx="8" fill="#dfe4e6"/>
+<rect x="8" y="370" width="624" height="22" fill="#aab2b7"/><path d="M8 377H632M8 385H632" stroke="#7d878d" stroke-width="3"/>
+<g fill="none" stroke-width="5" stroke-linejoin="round">
+<path id="w1" d="M0 50H30M190 50H255V40" stroke="#7a4a26"/><path id="w2" d="M0 65H30M190 65H275V40" stroke="#151515"/><path id="w3" d="M0 80H30M190 80H295V40" stroke="#8a8a8a"/>
+<path d="M0 95H30" stroke="#1668c4"/><path d="M0 110H30M100 170V335H215" stroke="#2f9a3a"/><path d="M0 110H30M100 170V335H215" stroke="#f2d500" stroke-dasharray="7 9"/>
+<path d="M255 195V260" stroke="#7a4a26"/><path d="M275 195V260" stroke="#151515"/><path d="M295 195V260" stroke="#8a8a8a"/><path d="M535 243V252H515V262" stroke="#333"/></g>
+<rect x="30" y="20" width="160" height="150" rx="8" fill="#3b4248"/><rect x="40" y="42" width="140" height="92" fill="#06222b" stroke="#111" stroke-width="3"/>
+<g fill="#7ff0dc" font-size="13" font-family="monospace"><text x="45" y="54" font-size="10" id="la"></text><text x="115" y="54" font-size="10" id="lb"></text><text x="45" y="67" font-size="10" id="lc"></text></g>
+<path d="M44 103H176M44 73V133" stroke="#476069" fill="none"/><path id="wu" fill="none" stroke="#3d9bff" stroke-width="2"/><path id="wi" fill="none" stroke="#ff4438" stroke-width="2"/><text x="120" y="67" font-size="9" style="fill:#ff6a60" id="ls"></text>
+<g fill="#fff" font-size="11"><text x="40" y="35">Janitza UMG 508</text><text x="40" y="160">Power Analyzer</text></g><g stroke="#222"><circle id="b1" cx="136" cy="153" r="8"/><circle id="b2" cx="156" cy="153" r="8"/><circle id="b3" cx="176" cy="153" r="8"/></g><g font-size="8" text-anchor="middle"><text x="136" y="156">L1</text><text x="156" y="156">L2</text><text x="176" y="156">L3</text></g>
+<rect x="225" y="165" width="100" height="10" fill="#9aa3a8"/><rect x="238" y="35" width="74" height="162" rx="5" fill="#f1f1ec" stroke="#777"/>
+<g fill="#b8bec2" stroke="#555"><circle cx="255" cy="45" r="6"/><circle cx="275" cy="45" r="6"/><circle cx="295" cy="45" r="6"/><circle cx="255" cy="187" r="6"/><circle cx="275" cy="187" r="6"/><circle cx="295" cy="187" r="6"/></g>
+<g font-size="9" fill="#222"><text x="246" y="62">1/L1  3/L2  5/L3</text><text x="247" y="177">2/T1  4/T2  6/T3</text><text x="316" y="200">Q1</text></g>
+<circle cx="275" cy="92" r="21" fill="#2b2f33"/><g id="knob"><rect x="270" y="72" width="10" height="40" rx="3" fill="#111" stroke="#777"/><path d="M275 75v12" stroke="#fff" stroke-width="3"/></g>
+<text x="244" y="125" font-size="10" id="qs"></text>
+<circle cx="262" cy="147" r="16" fill="#e8b11c"/><path id="dial" d="M262 147v-14" stroke="#111" stroke-width="3"/><text x="284" y="151" font-size="10" id="ds"></text>
+<rect x="360" y="20" width="140" height="115" rx="6" fill="#fff" stroke="#666"/><text x="370" y="36" font-size="11" id="kl"></text>
+<path id="br" fill="none" stroke="#c9822e" stroke-width="9" stroke-linecap="round"/>
+<g fill="#c9a24a" stroke="#665" font-size="11"><circle cx="390" cy="65" r="7"/><circle cx="430" cy="65" r="7"/><circle cx="470" cy="65" r="7"/><circle cx="390" cy="100" r="7"/><circle cx="430" cy="100" r="7"/><circle cx="470" cy="100" r="7"/></g>
+<g font-size="11"><text x="380" y="54">W2</text><text x="421" y="54">U2</text><text x="461" y="54">V2</text><text x="380" y="123">U1</text><text x="421" y="123">V1</text><text x="461" y="123">W1</text></g>
+<g fill="#2e6f9e" stroke="#163c57"><path d="M225 360h50l8 10h-68zM325 360h50l10 10h-68z"/><rect x="215" y="280" width="175" height="82" rx="10"/><rect x="185" y="284" width="34" height="74" rx="8"/><rect x="242" y="255" width="66" height="28" rx="3"/></g>
+<path d="M225 292H380M225 304H380M225 316H380M225 340H380M225 352H380M194 292v58M203 292v58M212 292v58" stroke="#163c57" stroke-width="3"/>
+<rect x="254" y="317" width="102" height="22" fill="#fff"/><text x="305" y="332" text-anchor="middle" font-size="10">M1  3~  0,37 kW</text>
+<rect x="390" y="314" width="50" height="14" fill="#c3c9cd" stroke="#666"/><rect x="402" y="307" width="24" height="28" fill="#555"/><path id="cpl" d="M414 307v28" stroke="#ccc" stroke-width="24" stroke-dasharray="4 5" opacity=".6"/>
+<rect x="440" y="262" width="110" height="108" rx="12" fill="#c8452f" stroke="#6b2115"/><circle cx="495" cy="315" r="36" fill="#c3c9cd" stroke="#555" stroke-width="3"/>
+<g id="rot"><path d="M495 283v64M463 315h64M472 292l46 46M518 292l-46 46" stroke="#667" stroke-width="4"/></g><circle cx="495" cy="315" r="8" fill="#444"/><text x="495" y="365" text-anchor="middle" font-size="10" fill="#fff">Wirbelstrombremse</text>
+<rect x="515" y="135" width="117" height="108" rx="6" fill="#e9e6dc" stroke="#666"/><text x="531" y="149" font-size="11">Bremssteuerung</text>
+<rect x="525" y="154" width="97" height="24" rx="3" fill="#06222b"/><text x="534" y="171" font-size="15" font-family="monospace" style="fill:#7ff0dc" id="bm"></text>
+<circle cx="574" cy="210" r="22" fill="#333"/><path id="bk" d="M574 210v-20" stroke="#3fe0ea" stroke-width="4"/><text x="528" y="234" font-size="10">0</text><text x="603" y="234" font-size="10">3,5</text>
+<path d="M550 320h15" stroke="#999" stroke-width="7"/><rect x="564" y="290" width="68" height="60" rx="6" fill="#3b4248"/><rect x="569" y="300" width="58" height="24" fill="#b9d8a8"/><text x="572" y="317" font-size="13" font-family="monospace" id="tacho"></text><text x="575" y="342" font-size="10" fill="#fff">min⁻¹</text>
+<circle class="hit" id="s1" cx="136" cy="153" r="9.5" tabindex="0" role="button" aria-label="L1 anzeigen"/><circle class="hit" id="s2" cx="156" cy="153" r="9.5" tabindex="0" role="button" aria-label="L2 anzeigen"/><circle class="hit" id="s3" cx="176" cy="153" r="9.5" tabindex="0" role="button" aria-label="L3 anzeigen"/>
+<circle class="hit" id="hq" cx="275" cy="92" r="25" tabindex="0" role="button" aria-label="Q1 ein- oder ausschalten"><title>Klicken: Q1 ein/aus</title></circle>
+<circle class="hit" id="hi" cx="262" cy="147" r="19" tabindex="0" role="slider" aria-label="Einstellstrom Q1"><title>Ziehen, Mausrad oder Pfeiltasten: Einstellstrom</title></circle>
+<circle class="hit" id="hb" cx="574" cy="210" r="26" tabindex="0" role="slider" aria-label="Bremsmoment"><title>Ziehen, Mausrad oder Pfeiltasten: Drehmoment</title></circle>
+</svg>
+<div id="msg" role="status"></div>
+</section><section>
+<p>In der Grafik (blau markiert): Q1-Drehknopf anklicken zum Schalten. Am gelben Einstellrad und am Bremsknopf ziehen, das Mausrad oder die Pfeiltasten nutzen.</p>
+<label>Schaltung (nur bei Q1 aus) <select id="sch"><option value="D">Dreieck</option><option value="Y">Stern</option></select></label>
+<label>Effizienzklasse <select id="ie"><option>IE1</option><option selected>IE2</option><option>IE3</option><option>IE4</option></select></label>
+<div id="plate"></div>
+<label>Lastmoment der Bremse: <b id="mo"></b><input id="load" type="range" min="0" max="3.5" step="0.01" value="0"></label>
+<label>Einstellstrom Motorschutz: <b id="io"></b><input id="iset" type="range" min="0.35" max="1.6" step="0.01" value="0.35"></label>
+<label>Phasenausfall <select id="ph"><option value="0">keiner</option><option value="1">L1</option><option value="2">L2</option><option value="3">L3</option></select></label>
+<label>Zeitraffer (Schutz und Temperatur) <select id="tf"><option value="1">1×</option><option value="10" selected>10×</option><option value="60">60×</option></select></label>
+<label>Wicklungstemperatur: <b id="tmp"></b><meter id="tm" min="20" max="180" high="155" optimum="40"></meter></label>
+<div>Thermische Auslösung: <meter id="th" min="0" max="1.1025" high="0.9" optimum="0"></meter></div>
+<button id="cool">Motor und Auslöser abkühlen</button>
+</section></div>
+<section id="tog"></section><div id="vals"></div>
+</main><script>
+const $=i=>document.getElementById(i),f=(x,d=2)=>x.toFixed(d).replace('.',',');
+// Modellwerte: eta (IEC 60034-30-1), cos phi, Nenndrehzahl, Übertemperatur
+const IE={IE1:[.639,.80,2750,80],IE2:[.695,.80,2800,75],IE3:[.738,.79,2830,65],IE4:[.781,.77,2870,55]};
+const names=['Spannung Leiter / Strang','Strom Leiter / Strang','Drehzahl','Schlupf','Drehmoment','Elektrische Leistung','Mechanische Leistung','Phasenverschiebung φ','Leistungsfaktor cos φ','Wirkungsgrad η','Anlaufmoment M<sub>A</sub>','Kippmoment M<sub>K</sub>','Bemessungsleistung P<sub>N</sub> (Schaltung)','Bemessungsmoment M<sub>N</sub> (Schaltung)','Einschaltstrom / Maximalstrom I<sub>max</sub>'];
+names.forEach((n,i)=>{$('vals').insertAdjacentHTML('beforeend',`<div class="v" id="c${i}"><small>${n}</small><b id="v${i}"></b></div>`);
+$('tog').insertAdjacentHTML('beforeend',`<label><input type="checkbox" checked data-i="${i}"> ${n}</label>`)});
+$('c14').insertAdjacentHTML('beforeend','<br><button id="rst">Reset</button>');$('rst').onclick=()=>peak=0;
+$('tog').onchange=e=>$('c'+e.target.dataset.i).hidden=!e.target.checked;
+let peak=0,starting=false,sel=1,on=false,n=0,T=20,th=0,ang=0,note='Motorschutz nach Typenschild einstellen, dann Q1 am Drehknopf in der Grafik einschalten.',bad=false,last=performance.now();
+function rated(){const[e,c,nn,dT]=IE[$('ie').value],P1=370/e;return{e,c,nn,dT,P1,I:P1/(Math.sqrt(3)*400*c),M:370/(nn*Math.PI/30),Q:P1*Math.tan(Math.acos(c))}}
+function calc(){
+ const r=rated(),Y=$('sch').value=='Y',ph=+$('ph').value,M=+$('load').value;
+ const u=Y?1/Math.sqrt(3):1,sn=(3000-r.nn)/3000,k=2.6,sk=sn*(k+Math.sqrt(k*k-1));
+ const Mk=k*r.M*u*u*(ph?.45:1),Ma=ph?0:2*Mk/(sk+1/sk);
+ const o={r,Y,ph,u,Mk,Ma,M:0,n:0,s:1,I:0,P1:0,P2:0,Pv:0};
+ if(!on)return o;
+ const stall=M>Mk||(n<100&&(ph||M>Ma));
+ if(stall){o.I=6*r.I*u*u*(ph?.87:1);o.P1=Math.sqrt(3)*400*o.I*(ph?.58:1)*.6;o.Pv=o.P1;o.M=Math.min(M,Ma);return o}
+ const x=M>.01?Mk/M:1e3;o.s=Math.max(.003,sk*(x-Math.sqrt(Math.max(0,x*x-1))));
+ o.n=3000*(1-o.s);o.M=M;o.P2=M*o.n*Math.PI/30;
+ const Pv=r.P1-370,P0=.4*Pv*u*u;let I=r.I*u,P,Q;
+ for(let j=0;j<30;j++){const w=I/r.I*(Y?Math.sqrt(3):1);P=o.P2+P0+.6*Pv*w*w;Q=r.Q*(.7*u*u+.3*w*w);I=(I+Math.hypot(P,Q)/(Math.sqrt(3)*400))/2}
+ if(ph){P*=1.12;o.I=I*Math.sqrt(3)*1.05;o.cos=P/(400*o.I)}else o.I=I;
+ o.P1=P;o.Q=Q;o.Pv=P-o.P2;return o}
+function trip(t){on=false;note=t;bad=true}
+function tick(now){
+ const dt=Math.min(.1,(now-last)/1000);last=now;const tf=+$('tf').value,o=calc(),r=o.r;
+ n+=((on?o.n:0)-n)*Math.min(1,dt*3);
+ if(starting&&on&&o.n>0){const Ia=6*r.I*o.u*o.u,w=Math.sqrt(Math.max(0,1-n/o.n));o.I+=(Ia-o.I)*w;o.P1+=(Math.sqrt(3)*400*Ia*.6-o.P1)*w;if(n>.98*o.n)starting=false}
+ peak=Math.max(peak,o.I);
+ const ratio=o.I/+$('iset').value*(o.ph?1.15:1);
+ th=Math.max(0,th+(ratio*ratio-th)*(1-Math.exp(-dt*(starting&&o.n>0?1:tf)/200)));
+ const end=20+r.dT*o.Pv/(r.P1-370)*(on&&n<100?1.5:1),target=on?Math.min(end,400):20;
+ T+=(target-T)*(1-Math.exp(-dt*tf/(on&&n<100?120:600)));
+ if(on&&th>=1.1025)trip(`Motorschutzschalter ausgelöst: ${f(o.I)} A bei eingestellten ${f(+$('iset').value)} A${o.ph?' (Phasenausfall)':''}. Ursache beheben, abkühlen, neu einschalten.`);
+ let m=note,b=bad;
+ if(on){const set=+$('iset').value,rec=o.Y?r.I/Math.sqrt(3):r.I;b=false;m='Motor läuft, Messwerte stabil.';
+  if(Math.abs(set-rec)>.04){b=true;m=(set<rec?'Einstellstrom zu niedrig: Bei Belastung löst Q1 zu früh aus.':'Einstellstrom zu hoch: Die Wicklung ist nicht ausreichend geschützt.')+(o.Y?' In Stern gilt der kleinere Strom vom Typenschild (Außenleiterstrom = Strangstrom).':' In Dreieck gilt der größere Strom vom Typenschild.')}
+  if(o.ph){b=true;m=`Phasenausfall L${o.ph}: Die übrigen Außenleiter führen erhöhten Strom.`}
+  if(n<100&&o.n==0){b=true;m=o.ph?'Motor brummt und läuft mit zwei Phasen nicht an.':'Motor blockiert: Lastmoment zu groß für diese Schaltung.'}
+  if(n>100&&!o.ph&&+$('load').value>r.M/(o.Y?3:1)+.005){m=(b?m+' ':'')+`Überlast: Bemessungsmoment ${o.Y?'in Stern ':''}von ${f(o.Y?r.M/3:r.M)} Nm überschritten.`;b=true}
+  if(T>155){b=true;m='Wicklung über 155 °C (Wärmeklasse F): Isolationsschaden droht!'}}
+ $('msg').textContent=m;$('msg').className=b?'bad':'';
+ const live=[1,2,3].filter(p=>p!=o.ph),U=on?400:0,I=o.I;
+ const volts=o.ph&&on?['L1-L2','L2-L3','L3-L1'].map(a=>a+': '+(a.includes('L'+o.ph)?0:400)+' V').join('\n'):`${U} V / ${f(U*o.u,0)} V`;
+ const amps=o.ph&&on?[1,2,3].map(p=>`L${p}: ${f(live.includes(p)?I:0)} A`).join('\n'):`${f(I)} A / ${f(o.Y?I:I/Math.sqrt(3))} A`;
+ const cos=on?(o.ph&&o.cos?o.cos:o.P1/(Math.sqrt(3)*400*I*(o.ph?.58:1))):0,run=on&&n>100;
+ const s=(3000-n)/3000;
+ [volts,amps,f(n,0)+' min⁻¹',on?`${f(s,3)}\n${f(s*100,1)} %`:'–',f(o.M)+' Nm',f(o.P1,0)+' W',f(o.P2,0)+' W',on?f(Math.acos(Math.min(1,cos))*180/Math.PI,1)+'°':'–',on?f(cos):'–',run&&o.P1?f(o.P2/o.P1*100,1)+' %':'–',f(o.Ma)+' Nm',f(o.Mk)+' Nm',f(o.Y?370/3:370,0)+' W',f(o.Y?r.M/3:r.M)+' Nm',f(peak)+' A'].forEach((v,i)=>$('v'+i).textContent=v);
+ $('mo').textContent=f(+$('load').value)+' Nm';$('io').textContent=f(+$('iset').value)+' A';
+ $('tmp').textContent=f(T,0)+' °C';$('tm').value=T;$('th').value=th;
+ $('plate').innerHTML=`Typenschild ${$('ie').value}: Δ/Y 400/690 V, ${f(r.I)}/${f(r.I/Math.sqrt(3))} A, ${r.nn} min⁻¹, cos φ ${f(r.c)}, η ${f(r.e*100,1)} %, M<sub>N</sub> ${f(r.M)} Nm`;
+ $('sch').disabled=on;$('hq').setAttribute('aria-pressed',on);
+ $('kl').textContent=o.Y?'Klemmbrett: Stern':'Klemmbrett: Dreieck';
+ $('br').setAttribute('d',o.Y?'M390 65H470':'M390 65V100M430 65V100M470 65V100');
+ $('knob').setAttribute('transform',`rotate(${on?90:0} 275 92)`);$('qs').textContent=on?'I  EIN':'0  AUS';
+ const set=+$('iset').value;$('dial').setAttribute('transform',`rotate(${-135+(set-.35)/1.25*270} 262 147)`);$('ds').textContent=f(set)+' A';
+ $('bk').setAttribute('transform',`rotate(${-135+ +$('load').value/3.5*270} 574 210)`);$('bm').textContent=f(+$('load').value)+' Nm';
+ const u1=o.ph==sel?0:1,i1=on&&o.ph!=sel?I:0,us=(sel-1)*2*Math.PI/3,ex=o.ph?(sel==o.ph%3+1?-1:1)*Math.PI/6:0,phi=on?Math.acos(Math.min(1,cos)):0,range=I>2?8:2;
+ $('la').textContent=`U${sel} ${u1?230:0} V`;$('lb').textContent=`I${sel} ${f(i1)} A`;$('nn').textContent=r.nn;[1,2,3].forEach(p=>$('b'+p).setAttribute('fill',p==sel?'#ffc83d':'#8e989e'));$('lc').textContent=o.ph&&on?`L${o.ph} fehlt!`:`φ ${on?f(phi*180/Math.PI,0):'–'}°`;$('ls').textContent=`i: ±${range} A`;
+ const wave=(a,shift)=>'M'+Array.from({length:67},(_,k)=>`${44+k*2} ${(103-a*Math.sin(k/33*2*Math.PI-shift)).toFixed(1)}`).join('L');
+ $('wu').setAttribute('d',wave(28*u1,us));$('wi').setAttribute('d',wave(Math.min(28,28*i1/range),us+phi+ex));
+ $('tacho').textContent=f(n,0);
+ [1,2,3].forEach(p=>$('w'+p).style.strokeDasharray=o.ph==p?'5 8':'');
+ ang=(ang+n*dt*.12)%360;$('rot').setAttribute('transform',`rotate(${ang} 495 315)`);$('cpl').style.strokeDashoffset=-ang/4;
+ requestAnimationFrame(tick)}
+const toggle=()=>{if(on){on=false;note='Q1 ausgeschaltet.';bad=false}else if(th>.6){note='Bimetall noch warm: erst abkühlen lassen.';bad=true}else{on=true;starting=true}};
+$('hq').onclick=toggle;$('hq').onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();toggle()}};
+for(const[h,id]of[['hi','iset'],['hb','load']]){const el=$(h),inp=$(id);let p=null;
+ const add=d=>inp.value=+inp.value+d;
+ el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);p={x:e.clientX,y:e.clientY,v:+inp.value}};
+ el.onpointermove=e=>{if(p)inp.value=p.v+(e.clientX-p.x-e.clientY+p.y)*(inp.max-inp.min)/200};
+ el.onpointerup=el.onpointercancel=()=>p=null;
+ el.addEventListener('wheel',e=>{e.preventDefault();add(e.deltaY<0?.01:-.01)},{passive:false});
+ el.onkeydown=e=>{const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();add(d*.01)}}}
+$('cool').onclick=()=>{if(!on){T=20;th=0;note='Motor und Auslöser sind kalt.';bad=false}};
+[1,2,3].forEach(p=>{const el=$('s'+p);el.onclick=()=>sel=p;el.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();sel=p}}});
+requestAnimationFrame(tick);
+</script></body></html>
