@@ -57,6 +57,8 @@ meter{width:100%;height:18px}[hidden]{display:none!important}
 <circle cx="574" cy="210" r="22" fill="#333"/><path id="bk" d="M574 210v-20" stroke="#3fe0ea" stroke-width="4"/><text x="528" y="234" font-size="10">0</text><text x="603" y="234" font-size="10">3,5</text>
 <path d="M550 320h15" stroke="#999" stroke-width="7"/><rect x="564" y="290" width="68" height="60" rx="6" fill="#3b4248"/><rect x="569" y="300" width="58" height="24" fill="#b9d8a8"/><text x="572" y="317" font-size="13" font-family="monospace" id="tacho"></text><text x="575" y="342" font-size="10" fill="#fff">min⁻¹</text>
 <circle class="hit" id="s1" cx="136" cy="153" r="9.5" tabindex="0" role="button" aria-label="L1 anzeigen"/><circle class="hit" id="s2" cx="156" cy="153" r="9.5" tabindex="0" role="button" aria-label="L2 anzeigen"/><circle class="hit" id="s3" cx="176" cy="153" r="9.5" tabindex="0" role="button" aria-label="L3 anzeigen"/>
+<rect x="512" y="22" width="120" height="112" rx="6" fill="#fff" stroke="#666"/><text x="572" y="38" text-anchor="middle" font-size="11">Schaltung wählen</text>
+<g stroke="#1668c4" stroke-width="2" style="cursor:pointer"><rect id="ky" x="522" y="45" width="100" height="26" rx="5" tabindex="0" role="button" aria-label="Stern"/><rect id="kd" x="522" y="75" width="100" height="26" rx="5" tabindex="0" role="button" aria-label="Dreieck"/><rect id="kr" x="522" y="107" width="100" height="22" rx="5" fill="#cfd5d8" tabindex="0" role="button" aria-label="Reset Klemmbrett"/></g><g font-size="12" text-anchor="middle" style="pointer-events:none"><text x="572" y="62">Stern Y</text><text x="572" y="92">Dreieck Δ</text><text x="572" y="122">Reset</text></g>
 <circle class="hit" id="hq" cx="275" cy="92" r="25" tabindex="0" role="button" aria-label="Q1 ein- oder ausschalten"><title>Klicken: Q1 ein/aus</title></circle>
 <circle class="hit" id="hi" cx="262" cy="147" r="19" tabindex="0" role="slider" aria-label="Einstellstrom Q1"><title>Ziehen, Mausrad oder Pfeiltasten: Einstellstrom</title></circle>
 <circle class="hit" id="hb" cx="574" cy="210" r="26" tabindex="0" role="slider" aria-label="Bremsmoment"><title>Ziehen, Mausrad oder Pfeiltasten: Drehmoment</title></circle>
@@ -65,7 +67,7 @@ meter{width:100%;height:18px}[hidden]{display:none!important}
 </section><section style="grid-column:1/-1">
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 24px"><div>
 <p>In der Grafik (blau markiert): Q1-Drehknopf anklicken zum Schalten. Am gelben Einstellrad und am Bremsknopf ziehen, das Mausrad oder die Pfeiltasten nutzen.</p>
-<label>Schaltung (nur bei Q1 aus) <select id="sch"><option value="D">Dreieck</option><option value="Y">Stern</option></select></label>
+<label>Schaltung (im Betrieb nur Stern → Dreieck) <select id="sch"><option value="">nicht verschaltet</option><option value="D">Dreieck</option><option value="Y">Stern</option></select></label>
 <label>Effizienzklasse <select id="ie"><option>IE1</option><option selected>IE2</option><option>IE3</option><option>IE4</option></select></label>
 <div id="plate"></div>
 <label>Lastmoment der Bremse: <b id="mo"></b><input id="load" type="range" min="0" max="3.5" step="0.01" value="0"></label>
@@ -83,11 +85,11 @@ const $=i=>document.getElementById(i),f=(x,d=2)=>x.toFixed(d).replace('.',',');
 // Modellwerte: eta (IEC 60034-30-1), cos phi, Nenndrehzahl, Übertemperatur
 const IE={IE1:[.639,.80,2750,80],IE2:[.695,.80,2800,75],IE3:[.738,.79,2830,65],IE4:[.781,.77,2870,55]};
 const names=['Spannung Leiter / Strang','Strom Leiter / Strang','Drehzahl','Schlupf','Drehmoment','Elektrische Leistung','Mechanische Leistung','Phasenverschiebung φ','Leistungsfaktor cos φ','Wirkungsgrad η','Anlaufmoment M<sub>A</sub>','Kippmoment M<sub>K</sub>','Bemessungsleistung P<sub>N</sub> (Schaltung)','Bemessungsmoment M<sub>N</sub> (Schaltung)','Einschaltstrom / Maximalstrom I<sub>max</sub>'];
-names.forEach((n,i)=>{$('vals').insertAdjacentHTML('beforeend',`<div class="v" id="c${i}" ${i<3?'':'hidden'}><small>${n}</small><b id="v${i}"></b></div>`);
-$('tog').insertAdjacentHTML('beforeend',`<label><input type="checkbox" ${i<3?'checked':''} data-i="${i}"> ${n}</label>`)});
+names.forEach((n,i)=>{$('vals').insertAdjacentHTML('beforeend',`<div class="v" id="c${i}" hidden><small>${n}</small><b id="v${i}"></b></div>`);
+$('tog').insertAdjacentHTML('beforeend',`<label><input type="checkbox" data-i="${i}"> ${n}</label>`)});
 $('c14').insertAdjacentHTML('beforeend','<br><button id="rst">Reset</button>');$('rst').onclick=()=>peak=0;
 $('tog').onchange=e=>$('c'+e.target.dataset.i).hidden=!e.target.checked;
-let tripped=false,peak=0,starting=false,sel=1,on=false,n=0,T=20,th=0,ang=0,note='Motorschutz nach Leistungsschild einstellen, dann Q1 am Drehknopf in der Grafik einschalten.',bad=false,last=performance.now();
+let tripped=false,peak=0,starting=false,sel=1,on=false,n=0,T=20,th=0,ang=0,note='Zuerst Klemmbrett verschalten (Stern oder Dreieck), Motorschutz nach Leistungsschild einstellen, dann Q1 am Drehknopf in der Grafik einschalten.',bad=false,last=performance.now();
 function rated(){const[e,c,nn,dT]=IE[$('ie').value],P1=370/e;return{e,c,nn,dT,P1,I:P1/(Math.sqrt(3)*400*c),M:370/(nn*Math.PI/30),Q:P1*Math.tan(Math.acos(c))}}
 function calc(){
  const r=rated(),Y=$('sch').value=='Y',ph=+$('ph').value,M=+$('load').value;
@@ -132,9 +134,13 @@ function tick(now){
  $('mo').textContent=f(+$('load').value)+' Nm';$('io').textContent=f(+$('iset').value)+' A';
  $('tmp').textContent=f(T,0)+' °C';$('tm').value=T;$('th').value=th;
  $('plate').innerHTML=`<b>Leistungsschild ${$('ie').value}</b><div style="display:grid;grid-template-columns:max-content max-content;gap:0 16px;white-space:nowrap">${[['P<sub>N</sub>','0,37 kW S1'],['U<sub>N</sub>','400/690 V'],['I<sub>N</sub>',`${f(r.I)}/${f(r.I/Math.sqrt(3))} A`],['n<sub>N</sub>',`${r.nn} min⁻¹`],['cos φ',f(r.c)],['Schutzart','IP 55']].map(a=>`<span>${a[0]}</span><span>${a[1]}</span>`).join('')}</div>`;
- $('sch').disabled=on;$('hq').setAttribute('aria-pressed',on);
- $('kl').textContent=o.Y?'Klemmbrett: Stern':'Klemmbrett: Dreieck';
- $('br').setAttribute('d',o.Y?'M390 65H470':'M390 65V100M430 65V100M470 65V100');
+ const w=$('sch').value;
+ $('sch').options[0].disabled=on;$('sch').options[2].disabled=on&&w=='D';
+ [['ky','Y'],['kd','D']].forEach(([id,v])=>{$(id).setAttribute('fill',w==v?'#ffc83d':'#eef1f2');$(id).style.opacity=on&&v=='Y'&&w=='D'?.4:1});
+ $('hq').setAttribute('aria-pressed',on);$('kr').style.opacity=on?.4:1;
+ $('kl').textContent=!w?'Klemmbrett: offen':o.Y?'Klemmbrett: Stern':'Klemmbrett: Dreieck';
+ $('br').setAttribute('d',!w?'':o.Y?'M390 65H470':'M390 65V100M430 65V100M470 65V100');
+ if(!w)[10,11,12,13].forEach(i=>$('v'+i).textContent='–');
  $('knob').setAttribute('transform',`rotate(${on?90:0} 275 92)`);$('qs').textContent=on?'I  EIN':'0  AUS';
  const set=+$('iset').value;$('dial').setAttribute('transform',`rotate(${-135+(set-.35)/1.25*270} 262 147)`);$('ds').textContent=f(set)+' A';
  $('bk').setAttribute('transform',`rotate(${-135+ +$('load').value/3.5*270} 574 210)`);$('bm').textContent=f(+$('load').value)+' Nm';
@@ -146,7 +152,7 @@ function tick(now){
  [1,2,3].forEach(p=>$('w'+p).style.strokeDasharray=o.ph==p?'5 8':'');
  ang=(ang+n*dt*.12)%360;$('rot').setAttribute('transform',`rotate(${ang} 495 315)`);$('cpl').style.strokeDashoffset=ang/4;
  requestAnimationFrame(tick)}
-const toggle=()=>{if(on){on=false;note='Q1 ausgeschaltet.';bad=false}else if(tripped&&th>.6){note='Bimetall noch warm: erst abkühlen lassen.';bad=true}else{on=true;starting=true;tripped=false}};
+const toggle=()=>{if(on){on=false;note='Q1 ausgeschaltet.';bad=false}else if(!$('sch').value){note='Zuerst das Klemmbrett verschalten: Stern oder Dreieck wählen.';bad=true}else if(tripped&&th>.6){note='Bimetall noch warm: erst abkühlen lassen.';bad=true}else{on=true;starting=true;tripped=false}};
 $('hq').onclick=toggle;$('hq').onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();toggle()}};
 for(const[h,id]of[['hi','iset'],['hb','load']]){const el=$(h),inp=$(id);let p=null;
  const add=d=>inp.value=+inp.value+d;
@@ -157,5 +163,10 @@ for(const[h,id]of[['hi','iset'],['hb','load']]){const el=$(h),inp=$(id);let p=nu
  el.onkeydown=e=>{const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();add(d*.01)}}}
 $('cool').onclick=()=>{if(!on){T=20;th=0;note='Motor und Auslöser sind kalt.';bad=false}};
 [1,2,3].forEach(p=>{const el=$('s'+p);el.onclick=()=>sel=p;el.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();sel=p}}});
+$('sch').onchange=()=>{if(on)starting=true;else{note='Klemmbrett geändert. Q1 kann eingeschaltet werden.';bad=false}};
+const setSch=v=>{const w=$('sch').value;if(w==v||(on&&v!='D'))return;$('sch').value=v;$('sch').onchange()};
+[['ky','Y'],['kd','D']].forEach(([id,v])=>{$(id).onclick=()=>setSch(v);$(id).onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();setSch(v)}}});
+const resetSch=()=>{if(on){note='Reset des Klemmbretts nur bei ausgeschaltetem Q1.';bad=true;return}$('sch').value='';note='Klemmbrett ist wieder offen: Stern oder Dreieck wählen.';bad=false};
+$('kr').onclick=resetSch;$('kr').onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();resetSch()}};
 requestAnimationFrame(tick);
 </script></body></html>
